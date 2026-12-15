@@ -1,0 +1,10 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import api from "../services/api";
+import { useStore } from "../context/StoreContext";
+export default function Checkout(){
+ const {cart,cartTotal,clearCart}=useStore();const [address,setAddress]=useState("");const [method,setMethod]=useState("COD");const [error,setError]=useState("");const [busy,setBusy]=useState(false);const navigate=useNavigate();
+ async function place(e){e.preventDefault();setBusy(true);setError("");try{await api.post("/orders",{items:cart.map(i=>({productId:i._id,quantity:i.quantity})),shippingAddress:address,paymentMethod:method});clearCart();navigate("/orders");}catch(err){setError(err.response?.data?.message||"Could not place order.");}finally{setBusy(false);}}
+ if(!cart.length)return <div className="empty-state"><h2>Your cart is empty</h2></div>;
+ return <section className="auth-wrap"><form className="auth-card checkout-card" onSubmit={place}><span className="eyebrow">One last step</span><h1>Checkout</h1><p className="muted">Order total: ₹{cartTotal.toLocaleString("en-IN")}</p><label>Delivery address<textarea required rows="4" value={address} onChange={e=>setAddress(e.target.value)} placeholder="House number, street, city, PIN code"/></label><div className="payment-options"><b>Payment method</b><label className="radio-label"><input type="radio" checked={method==="COD"} onChange={()=>setMethod("COD")}/> Cash on Delivery</label><label className="radio-label"><input type="radio" checked={method==="DEMO"} onChange={()=>setMethod("DEMO")}/> Demo payment (simulation only)</label></div>{method==="DEMO"&&<p className="notice">Demo mode: no real payment is collected and no card details are needed.</p>}{error&&<p className="error">{error}</p>}<button className="primary-button full" disabled={busy}>{busy?"Placing order…":"Place order"}</button></form></section>;
+}

@@ -1,0 +1,8 @@
+import { Link, useNavigate } from "react-router-dom";
+import { Minus, Plus, Trash2 } from "lucide-react";
+import { useStore } from "../context/StoreContext";
+export default function Cart(){
+ const {cart,cartTotal,updateQty,removeFromCart,user}=useStore();const navigate=useNavigate();
+ if(!cart.length)return <div className="empty-state"><h1>Your cart is waiting</h1><p>Find something lovely to add.</p><Link className="primary-button" to="/shop">Start shopping</Link></div>;
+ return <section className="section"><div className="page-title"><span className="eyebrow">Almost yours</span><h1>Your shopping cart</h1></div><div className="cart-layout"><div className="cart-items">{cart.map(item=><article className="cart-item" key={item._id}><img src={item.image} alt={item.name}/><div className="cart-item-info"><b>{item.name}</b><small>{item.category}</small><strong>₹{item.price.toLocaleString("en-IN")}</strong><div className="quantity"><button onClick={()=>updateQty(item._id,item.quantity-1)}><Minus size={14}/></button><span>{item.quantity}</span><button onClick={()=>updateQty(item._id,item.quantity+1)}><Plus size={14}/></button></div></div><button className="remove-button" onClick={()=>removeFromCart(item._id)} aria-label="Remove"><Trash2/></button></article>)}</div><aside className="summary-card"><h3>Order summary</h3><div><span>Subtotal</span><b>₹{cartTotal.toLocaleString("en-IN")}</b></div><div><span>Delivery</span><b>Free</b></div><hr/><div className="summary-total"><span>Total</span><b>₹{cartTotal.toLocaleString("en-IN")}</b></div><button className="primary-button full" onClick={()=>navigate(user?"/checkout":"/login")}>Continue to checkout</button><Link className="continue-link" to="/shop">Continue shopping</Link></aside></div></section>;
+}

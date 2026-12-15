@@ -1,0 +1,10 @@
+import { useMemo, useState } from "react";
+import { Search, SlidersHorizontal } from "lucide-react";
+import { useStore } from "../context/StoreContext";
+import ProductCard from "../components/ProductCard";
+const categories = ["All","Fashion","Electronics","Beauty","Home & Kitchen","Accessories"];
+export default function Shop() {
+ const { products, loading } = useStore(); const [search,setSearch]=useState(""); const [category,setCategory]=useState("All"); const [sort,setSort]=useState("featured");
+ const visible=useMemo(()=>products.filter(p=>(category==="All"||p.category===category)&&p.name.toLowerCase().includes(search.toLowerCase())).sort((a,b)=>sort==="low"?a.price-b.price:sort==="high"?b.price-a.price:sort==="name"?a.name.localeCompare(b.name):Number(b.featured)-Number(a.featured)),[products,category,search,sort]);
+ return <section className="section shop-section"><div className="page-title"><span className="eyebrow">The collection</span><h1>Shop all products</h1><p>Discover something you'll love.</p></div><div className="shop-toolbar"><div className="search-box"><Search size={18}/><input placeholder="Search products…" value={search} onChange={e=>setSearch(e.target.value)}/></div><div className="sort-box"><SlidersHorizontal size={17}/><select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Featured first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="name">Name</option></select></div></div><div className="category-pills">{categories.map(c=><button key={c} className={category===c?"active":""} onClick={()=>setCategory(c)}>{c}</button>)}</div>{loading?<p className="muted">Loading…</p>:visible.length?<div className="product-grid">{visible.map(p=><ProductCard key={p._id} product={p}/>)}</div>:<div className="empty-state"><h3>No products found</h3><p>Try another search or category.</p></div>}</section>;
+}

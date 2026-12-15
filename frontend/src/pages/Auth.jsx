@@ -1,0 +1,9 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useStore } from "../context/StoreContext";
+export default function Auth({ mode="login" }) {
+ const isRegister=mode==="register"; const [name,setName]=useState(""); const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
+ const {login,register}=useStore(); const navigate=useNavigate();
+ async function submit(e){e.preventDefault();setError("");setBusy(true);try{if(isRegister)await register(name,email,password);else await login(email,password);navigate("/");}catch(err){setError(err.response?.data?.message||"Something went wrong. Please try again.");}finally{setBusy(false);}}
+ return <section className="auth-wrap"><form className="auth-card" onSubmit={submit}><span className="eyebrow">Welcome to ShopSphere</span><h1>{isRegister?"Create your account":"Good to see you again"}</h1><p className="muted">{isRegister?"Sign up to start exploring.":"Sign in to continue shopping."}</p>{isRegister&&<label>Full name<input required value={name} onChange={e=>setName(e.target.value)} placeholder="Your name"/></label>}<label>Email address<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label><label>Password<input required minLength="6" type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 6 characters"/></label>{error&&<p className="error">{error}</p>}<button className="primary-button full" disabled={busy}>{busy?"Please wait…":isRegister?"Create account":"Sign in"}</button><p className="auth-switch">{isRegister?"Already have an account?":"New to ShopSphere?"} <Link to={isRegister?"/login":"/register"}>{isRegister?"Sign in":"Create an account"}</Link></p></form></section>;
+}
